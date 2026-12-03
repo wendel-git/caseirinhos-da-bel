@@ -7,11 +7,12 @@ App simples, feito para qualquer pessoa operar, que **precifica bolos, cucas e d
 ## Como o preço é calculado
 
 1. **Insumos**: custo de cada ingrediente da receita (preço pago ÷ quantidade da embalagem × quantidade usada).
-2. **+30% de custos fixos** (energia, gás e materiais de limpeza) = subtotal.
-3. **+100% de mão de obra** sobre o subtotal, ou seja, o preço da receita é o dobro do subtotal.
-4. **Preço por fatia ou unidade** = preço da receita ÷ rendimento.
+2. **X** = insumos + 30% (energia, gás e materiais de limpeza).
+3. **Mão de obra** = 100% de X.
+4. **Preço final da receita** = X + mão de obra.
+5. **Preço por fatia ou unidade** = preço final ÷ rendimento.
 
-Exemplo: brigadeiro com R$ 11,52 de insumos → R$ 14,97 com custos fixos → **R$ 29,95 a receita** → R$ 1,20 cada (rende 25).
+Exemplo: brigadeiro com R$ 11,52 de insumos → X = R$ 14,97 → mão de obra R$ 14,97 → **preço final R$ 29,95** → R$ 1,20 cada (rende 25).
 Os dois percentuais podem ser mudados na aba **Ajustes**.
 
 ## Telas

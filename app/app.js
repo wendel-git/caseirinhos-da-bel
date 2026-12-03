@@ -1,5 +1,5 @@
 /* Caseirinhos da Bel — precificação, cardápio e curva ABC
-   Preço = (insumos + custos fixos 30%) + mão de obra 100% sobre esse valor */
+   X = insumos + 30% (energia, gás e limpeza); mão de obra = 100% de X; preço final = X + mão de obra */
 
 const CFG = window.CDB_CONFIG || {};
 const MODO = CFG.supabaseUrl && CFG.supabaseKey && window.supabase ? "nuvem" : "demo";
@@ -207,9 +207,12 @@ const telas = {
         <div class="kpi"><small>Produtos</small><b>${S.produtos.length}</b><small>${S.insumos.length} insumos cadastrados</small></div>
       </div>
       <div class="cartao"><h3>Como o preço é calculado</h3>
-        <p class="sub">Insumos da receita <b>+ ${num(S.config.pct_custos_fixos)}%</b> (energia, gás e limpeza) = subtotal.
-        Mão de obra = <b>${num(S.config.pct_mao_obra)}%</b> do subtotal. Preço final = subtotal + mão de obra
-        (com os valores padrão, o preço é o dobro de insumos + 30%).</p></div>
+        <p class="sub">Insumos da receita <b>+ ${num(S.config.pct_custos_fixos)}%</b> (energia, gás e limpeza) = <b>X</b>.<br>
+        Mão de obra = <b>${num(S.config.pct_mao_obra)}% de X</b>.<br>
+        Preço final = <b>X + mão de obra</b>.</p>
+        <p class="sub">Exemplo: R$ 10,00 de insumos → X = ${brl(10 * (1 + S.config.pct_custos_fixos / 100))}
+        → mão de obra ${brl(10 * (1 + S.config.pct_custos_fixos / 100) * S.config.pct_mao_obra / 100)}
+        → preço final <b>${brl(10 * (1 + S.config.pct_custos_fixos / 100) * (1 + S.config.pct_mao_obra / 100))}</b>.</p></div>
       <div class="cartao"><h3>Últimos lançamentos</h3>
         ${recentes.length ? `<div class="tabela-rolagem"><table><thead><tr><th>Data</th><th>Tipo</th><th>Produto / insumo</th><th class="num">Qtd.</th><th class="num">Valor</th></tr></thead><tbody>
         ${recentes.map(r => `<tr><td>${dataBR(r.data)}</td><td><span class="etiqueta">${r.tipo}</span></td><td>${esc(r.nome || "—")}</td><td class="num">${esc(typeof r.q === "number" ? num(r.q) : r.q)}</td><td class="num">${brl(r.valor)}</td></tr>`).join("")}
@@ -246,8 +249,9 @@ const telas = {
             <h3>${esc(p.nome)}</h3>
             <div class="preco">
               <span>Insumos</span><span>${brl(c.insumos)}</span>
-              <span>+ ${num(S.config.pct_custos_fixos)}% custos fixos</span><span>${brl(c.fixos)}</span>
-              <span>+ ${num(S.config.pct_mao_obra)}% mão de obra</span><span>${brl(c.maoObra)}</span>
+              <span>+ ${num(S.config.pct_custos_fixos)}% energia, gás e limpeza</span><span>${brl(c.fixos)}</span>
+              <span><b>= X</b></span><span><b>${brl(c.subtotal)}</b></span>
+              <span>+ mão de obra (${num(S.config.pct_mao_obra)}% de X)</span><span>${brl(c.maoObra)}</span>
               <span class="total">Receita inteira</span><span class="total">${brl(c.total)}</span>
               <span class="total">Por ${esc(p.unidade_venda)} (rende ${num(c.rend)})</span><span class="total">${brl(c.unidade)}</span>
             </div>
@@ -357,11 +361,12 @@ const telas = {
       <div class="cartao"><form id="form-config">
         <div class="linha-form">
           <label>Custos fixos (energia, gás, limpeza) %<input name="pct_custos_fixos" inputmode="decimal" value="${num(S.config.pct_custos_fixos)}" required></label>
-          <label>Mão de obra % (sobre insumos + custos fixos)<input name="pct_mao_obra" inputmode="decimal" value="${num(S.config.pct_mao_obra)}" required></label>
+          <label>Mão de obra % (sobre X = insumos + custos fixos)<input name="pct_mao_obra" inputmode="decimal" value="${num(S.config.pct_mao_obra)}" required></label>
           <label><button class="btn" type="submit">Salvar</button></label>
         </div>
-        <p class="sub">Exemplo com R$ 10,00 de insumos: 10 + ${num(S.config.pct_custos_fixos)}% = ${brl(10 * (1 + S.config.pct_custos_fixos / 100))};
-          + ${num(S.config.pct_mao_obra)}% de mão de obra = <b>${brl(10 * (1 + S.config.pct_custos_fixos / 100) * (1 + S.config.pct_mao_obra / 100))}</b>.</p>
+        <p class="sub">Exemplo com R$ 10,00 de insumos: X = 10 + ${num(S.config.pct_custos_fixos)}% = ${brl(10 * (1 + S.config.pct_custos_fixos / 100))};
+          mão de obra = ${num(S.config.pct_mao_obra)}% de X = ${brl(10 * (1 + S.config.pct_custos_fixos / 100) * S.config.pct_mao_obra / 100)};
+          preço final = X + mão de obra = <b>${brl(10 * (1 + S.config.pct_custos_fixos / 100) * (1 + S.config.pct_mao_obra / 100))}</b>.</p>
       </form></div>
       <div class="cartao"><h3>Onde os dados ficam</h3>
         ${MODO === "nuvem"
