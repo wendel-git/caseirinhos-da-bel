@@ -60,5 +60,5 @@ supabase/
 ## Infraestrutura atual
 
 - Supabase: projeto `caseirinhos-da-bel` (organização NeuraLab, São Paulo).
-- Vercel: projeto `caseirinhos-da-bel` (time NeuraLab).
+- Vercel: projeto `caseirinhos-da-bel` (time NeuraLab), ligado a este repositório com a pasta `app` como raiz: todo push na `main` publica o site sozinho.
 - A logo fica no armazenamento do Supabase (`fotos/marca/logo.jpg`).
