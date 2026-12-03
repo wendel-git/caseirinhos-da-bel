@@ -207,12 +207,7 @@ const telas = {
         <div class="kpi"><small>Produtos</small><b>${S.produtos.length}</b><small>${S.insumos.length} insumos cadastrados</small></div>
       </div>
       <div class="cartao"><h3>Como o preço é calculado</h3>
-        <p class="sub">Insumos da receita <b>+ ${num(S.config.pct_custos_fixos)}%</b> (energia, gás e limpeza) = <b>X</b>.<br>
-        Mão de obra = <b>${num(S.config.pct_mao_obra)}% de X</b>.<br>
-        Preço final = <b>X + mão de obra</b>.</p>
-        <p class="sub">Exemplo: R$ 10,00 de insumos → X = ${brl(10 * (1 + S.config.pct_custos_fixos / 100))}
-        → mão de obra ${brl(10 * (1 + S.config.pct_custos_fixos / 100) * S.config.pct_mao_obra / 100)}
-        → preço final <b>${brl(10 * (1 + S.config.pct_custos_fixos / 100) * (1 + S.config.pct_mao_obra / 100))}</b>.</p></div>
+        ${formulaPreco()}</div>
       <div class="cartao"><h3>Últimos lançamentos</h3>
         ${recentes.length ? `<div class="tabela-rolagem"><table><thead><tr><th>Data</th><th>Tipo</th><th>Produto / insumo</th><th class="num">Qtd.</th><th class="num">Valor</th></tr></thead><tbody>
         ${recentes.map(r => `<tr><td>${dataBR(r.data)}</td><td><span class="etiqueta">${r.tipo}</span></td><td>${esc(r.nome || "—")}</td><td class="num">${esc(typeof r.q === "number" ? num(r.q) : r.q)}</td><td class="num">${brl(r.valor)}</td></tr>`).join("")}
@@ -377,6 +372,28 @@ const telas = {
       </div>`;
   }
 };
+
+function formulaPreco() {
+  const c = S.config.pct_custos_fixos, m = S.config.pct_mao_obra;
+  const fc = 1 + c / 100, fm = 1 + m / 100, k = fc * fm;
+  const ex = 10, X = ex * fc, M = X * m / 100;
+  return `
+    <dl class="formula">
+      <dt>1. Custo dos insumos</dt>
+      <dd><var>I</var> = &Sigma; <var>q<sub>i</sub></var> &middot; <var>p<sub>i</sub></var> / <var>e<sub>i</sub></var></dd>
+      <dd class="leg"><var>q<sub>i</sub></var> = quantidade usada do insumo <var>i</var>; <var>p<sub>i</sub></var> = preço da embalagem; <var>e<sub>i</sub></var> = conteúdo da embalagem</dd>
+      <dt>2. Base com custos fixos (energia, gás e limpeza)</dt>
+      <dd><var>X</var> = <var>I</var> &middot; (1 + <var>c</var>), &nbsp; com <var>c</var> = ${num(c)}%</dd>
+      <dt>3. Mão de obra</dt>
+      <dd><var>M</var> = <var>m</var> &middot; <var>X</var>, &nbsp; com <var>m</var> = ${num(m)}%</dd>
+      <dt>4. Preço da receita</dt>
+      <dd><var>P</var> = <var>X</var> + <var>M</var> = <var>I</var> &middot; (1 + <var>c</var>) &middot; (1 + <var>m</var>)</dd>
+      <dt>5. Preço por unidade</dt>
+      <dd><var>p</var> = <var>P</var> / <var>R</var>, &nbsp; onde <var>R</var> = rendimento da receita</dd>
+    </dl>
+    <p class="sub">Com os valores atuais: <b><var>P</var> = ${num(fc, 2)} &middot; ${num(fm, 2)} &middot; <var>I</var> = ${num(k, 3)} &middot; <var>I</var></b>.
+    Exemplo: <var>I</var> = ${brl(ex)} &rArr; <var>X</var> = ${brl(X)} &rArr; <var>M</var> = ${brl(M)} &rArr; <var>P</var> = <b>${brl(X + M)}</b>.</p>`;
+}
 
 function dicaABC() {
   if (abcVisao === "vendas") return "Classe A: os campeões de venda. Nunca deixe faltar e capriche na divulgação. Classe C: avalie se vale manter no cardápio.";
