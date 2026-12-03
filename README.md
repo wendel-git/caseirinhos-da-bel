@@ -6,33 +6,14 @@ App simples, feito para qualquer pessoa operar, que **precifica bolos, cucas e d
 
 ## Como o preço é calculado
 
-**1. Custo dos insumos da receita**
+1. **Insumos**: custo de cada ingrediente da receita (preço pago ÷ quantidade da embalagem × quantidade usada).
+2. **X** = insumos + 30% (energia, gás e materiais de limpeza).
+3. **Mão de obra** = 100% de X.
+4. **Preço final da receita** = X + mão de obra.
+5. **Preço por fatia ou unidade** = preço final ÷ rendimento.
 
-$$I = \sum_{i=1}^{n} q_i \cdot \frac{p_i}{e_i}$$
-
-onde $q_i$ é a quantidade usada do insumo $i$, $p_i$ o preço da embalagem e $e_i$ o conteúdo da embalagem (em g, ml ou unidades).
-
-**2. Base com custos fixos** (energia, gás e materiais de limpeza)
-
-$$X = I \cdot (1 + c), \qquad c = 30\%$$
-
-**3. Mão de obra**
-
-$$M = m \cdot X, \qquad m = 100\%$$
-
-**4. Preço da receita**
-
-$$P = X + M = I \cdot (1 + c) \cdot (1 + m)$$
-
-**5. Preço por unidade**
-
-$$p = \frac{P}{R}, \qquad R = \text{rendimento da receita}$$
-
-Com os valores padrão, $P = 1{,}3 \cdot 2 \cdot I = 2{,}6 \cdot I$.
-
-Exemplo, com rendimento $R = 20$: $I = R\$\,10{,}00 \Rightarrow X = R\$\,13{,}00 \Rightarrow M = R\$\,13{,}00 \Rightarrow P = R\$\,26{,}00 \Rightarrow p = R\$\,1{,}30$.
-
-Os percentuais $c$ e $m$ podem ser mudados na aba **Ajustes**.
+Exemplo: brigadeiro com R$ 11,52 de insumos → X = R$ 14,97 → mão de obra R$ 14,97 → **preço final R$ 29,95** → R$ 1,20 cada (rende 25).
+Os dois percentuais podem ser mudados na aba **Ajustes**.
 
 ## Telas
 

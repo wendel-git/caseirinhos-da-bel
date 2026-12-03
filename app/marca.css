@@ -25,10 +25,3 @@
 .btn.zap:hover { background: #1e8749; }
 .btn.insta { background: var(--marca-2); }
 .btn.insta:hover { background: #c24d72; }
-
-/* Fórmula de precificação */
-.formula { margin: 8px 0 12px; display: grid; gap: 2px; }
-.formula dt { font-size: .85rem; color: var(--tinta-2); margin-top: 8px; }
-.formula dd { margin: 0 0 0 14px; font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-size: 1.15rem; color: var(--tinta); }
-.formula dd.leg { font-family: inherit; font-size: .82rem; color: var(--tinta-2); }
-.formula var, .cartao p var { font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-style: italic; }
