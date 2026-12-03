@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Caseirinhos da Bel</title>
+  <link rel="icon" href="https://kamxbuvbwcmmaextkjbb.supabase.co/storage/v1/object/public/fotos/marca/logo.jpg">
+  <link rel="apple-touch-icon" href="https://kamxbuvbwcmmaextkjbb.supabase.co/storage/v1/object/public/fotos/marca/logo.jpg">
+  <meta name="theme-color" content="#da6387">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="marca.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="marca">
+      <img class="logo" src="https://kamxbuvbwcmmaextkjbb.supabase.co/storage/v1/object/public/fotos/marca/logo.jpg" alt="">
+      <div>
+        <h1>Caseirinhos da Bel</h1>
+        <small id="modo"></small>
+      </div>
+    </div>
+    <button id="sair" class="btn fantasma" hidden>Sair</button>
+  </header>
+
+  <nav id="abas" class="abas" hidden>
+    <button data-aba="inicio" class="ativa">Início</button>
+    <button data-aba="insumos">Insumos</button>
+    <button data-aba="produtos">Produtos</button>
+    <button data-aba="movimento">Produção e vendas</button>
+    <button data-aba="abc">Curva ABC</button>
+    <button data-aba="vitrine">Cardápio</button>
+    <button data-aba="ajustes">Ajustes</button>
+  </nav>
+
+  <main id="conteudo"></main>
+
+  <dialog id="janela"><form method="dialog" id="janela-form"></form></dialog>
+  <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script src="marca.js"></script>
+</body>
+</html>

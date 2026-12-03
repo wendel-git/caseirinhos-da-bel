@@ -1,0 +1,27 @@
+/* Cores e detalhes da marca Caseirinhos da Bel (tirados da logo) */
+:root {
+  --fundo: #faf6f7;
+  --tinta: #3d1f16;
+  --tinta-2: #7d5a50;
+  --linha: #f0dde2;
+  --marca: #78301e;
+  --marca-2: #da6387;
+  --rosa: #fbe6ec;
+  --amarelo: #f7e197;
+  --abc-a: #78301e;
+  --abc-b: #da6387;
+  --abc-c: #f7e197;
+}
+.logo { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid var(--rosa); background: none; }
+.btn { text-decoration: none; display: inline-block; }
+.btn:hover { background: #5e2416; }
+.cls-B { color: var(--tinta); }
+
+/* Cardápio: cabeçalho com a logo */
+.vitrine-topo { text-align: center; margin-bottom: 8px; }
+.vitrine-topo img { width: min(300px, 75vw); height: auto; display: block; margin: 0 auto 6px; }
+.vitrine-topo .acoes { justify-content: center; }
+.btn.zap { background: #25a35a; }
+.btn.zap:hover { background: #1e8749; }
+.btn.insta { background: var(--marca-2); }
+.btn.insta:hover { background: #c24d72; }
