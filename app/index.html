@@ -2,44 +2,45 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Caseirinhos da Bel</title>
+  <meta name="description" content="Precificação, cardápio e curva ABC dos bolos, cucas e doces da Caseirinhos da Bel.">
   <link rel="icon" href="https://kamxbuvbwcmmaextkjbb.supabase.co/storage/v1/object/public/fotos/marca/logo.jpg">
   <link rel="apple-touch-icon" href="https://kamxbuvbwcmmaextkjbb.supabase.co/storage/v1/object/public/fotos/marca/logo.jpg">
-  <meta name="theme-color" content="#da6387">
+  <meta name="theme-color" content="#fdf3f5">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="marca.css">
 </head>
 <body>
-  <header class="topo">
+  <div class="fundo-vivo" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <aside id="lateral" class="lateral" hidden>
     <div class="marca">
       <img class="logo" src="https://kamxbuvbwcmmaextkjbb.supabase.co/storage/v1/object/public/fotos/marca/logo.jpg" alt="">
-      <div>
-        <h1>Caseirinhos da Bel</h1>
-        <small id="modo"></small>
-      </div>
+      <div><strong>Caseirinhos<br>da Bel</strong><small id="modo"></small></div>
     </div>
-    <button id="sair" class="btn fantasma" hidden>Sair</button>
-  </header>
-
-  <nav id="abas" class="abas" hidden>
-    <button data-aba="inicio" class="ativa">Início</button>
-    <button data-aba="insumos">Insumos</button>
-    <button data-aba="produtos">Produtos</button>
-    <button data-aba="movimento">Produção e vendas</button>
-    <button data-aba="abc">Curva ABC</button>
-    <button data-aba="vitrine">Cardápio</button>
-    <button data-aba="ajustes">Ajustes</button>
-  </nav>
+    <nav id="abas" class="abas" aria-label="Telas">
+      <button data-aba="inicio" class="ativa"><span class="ic" data-ic="casa"></span><span>Início</span></button>
+      <button data-aba="insumos"><span class="ic" data-ic="saco"></span><span>Insumos</span></button>
+      <button data-aba="produtos"><span class="ic" data-ic="bolo"></span><span>Produtos</span></button>
+      <button data-aba="movimento"><span class="ic" data-ic="setas"></span><span>Movimento</span></button>
+      <button data-aba="abc"><span class="ic" data-ic="grafico"></span><span>Curva ABC</span></button>
+      <button data-aba="vitrine"><span class="ic" data-ic="cardapio"></span><span>Cardápio</span></button>
+      <button data-aba="ajustes"><span class="ic" data-ic="ajuste"></span><span>Ajustes</span></button>
+    </nav>
+    <button id="sair" class="sair" hidden><span class="ic" data-ic="sair"></span><span>Sair</span></button>
+  </aside>
 
   <main id="conteudo"></main>
 
   <dialog id="janela"><form method="dialog" id="janela-form"></form></dialog>
   <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
 
+  <script type="module" src="bolo3d.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script src="app.js"></script>
-  <script src="marca.js"></script>
 </body>
 </html>

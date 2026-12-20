@@ -2,7 +2,8 @@
    X = insumos + 30% (energia, gás e limpeza); mão de obra = 100% de X; preço final = X + mão de obra */
 
 const CFG = window.CDB_CONFIG || {};
-const MODO = CFG.supabaseUrl && CFG.supabaseKey && window.supabase ? "nuvem" : "demo";
+const PARAMS = new URLSearchParams(location.search);
+const MODO = !PARAMS.has("demo") && CFG.supabaseUrl && CFG.supabaseKey && window.supabase ? "nuvem" : "demo";
 const sb = MODO === "nuvem" ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey) : null;
 const TABELAS = ["insumos", "produtos", "receita_itens", "producoes", "vendas", "desperdicios"];
 const UNIDADES = { g: "gramas (g)", ml: "mililitros (ml)", un: "unidades" };
@@ -180,117 +181,249 @@ function dadosABC() {
   return classificar(mapa);
 }
 
+/* ---------------- ícones ---------------- */
+const ICONES = {
+  casa: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  saco: '<path d="M7 4h10l-1 3c2 2 3 5 3 8a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6c0-3 1-6 3-8z"/><path d="M8 7h8M10 13h4"/>',
+  bolo: '<path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7"/><path d="M5 16c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0"/><path d="M12 12V8"/><path d="M12 5.5c.8-.8.8-1.7 0-2.5-.8.8-.8 1.7 0 2.5z"/>',
+  setas: '<path d="M7 4v16M7 4L3 8M7 4l4 4M17 20V4M17 20l-4-4M17 20l4-4"/>',
+  grafico: '<path d="M5 20V11M11 20V4M17 20v-7M2 20h20"/>',
+  cardapio: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>',
+  ajuste: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+  sair: '<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"/>',
+  moeda: '<circle cx="12" cy="12" r="9"/><path d="M15 9.2A3 3 0 0 0 12 7.6c-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.6 0 1.3-1.3 2.2-3 2.2a3 3 0 0 1-3-1.6M12 6v1.6M12 16.6V18"/>',
+  tigela: '<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M12 11V3M9 4.5l3 3 3-3"/>',
+  lixo: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  estrela: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3l-5.5 2.9 1-6.2L3 9.6l6.2-.9z"/>',
+  zap: '<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9.2 9.3c.3 2.8 2.7 5.2 5.5 5.5l1-1.4-1.9-1-.9.7a4 4 0 0 1-2-2l.7-.9-1-1.9z"/>',
+  insta: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/>',
+  virar: '<path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/>',
+  mais: '<path d="M12 5v14M5 12h14"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  imprimir: '<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/>',
+  lapis: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  olho: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'
+};
+const ic = n => `<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[n] || ""}</svg></span>`;
+function preencherIcones(raiz = document) {
+  raiz.querySelectorAll("[data-ic]").forEach(el => { el.outerHTML = ic(el.dataset.ic); });
+}
+const vazio = (icone, txt) => `<div class="vazio">${ic(icone)}${txt}</div>`;
+const conta = (v, fmt = "brl") => `<b data-conta="${Number(v) || 0}" data-fmt="${fmt}">${fmt === "brl" ? brl(v) : num(v, 0)}</b>`;
+
 /* ---------------- telas ---------------- */
+const ult30 = d => (Date.now() - new Date(d + "T12:00:00")) / 864e5 <= 30;
+
+function cartaoPreco() {
+  return `
+    <div class="cartao"><h3>Como o preço nasce</h3>
+      <span class="sub">Arraste para simular quanto você gastou de insumos numa receita.</span>
+      <div class="receita-preco">
+        <div class="passo ins"><small>Insumos</small><b id="s-ins"></b></div><span class="seta">+</span>
+        <div class="passo fix"><small>${num(S.config.pct_custos_fixos)}% energia, gás, limpeza</small><b id="s-fix"></b></div><span class="seta">=</span>
+        <div class="passo ins"><small>X</small><b id="s-x"></b></div>
+      </div>
+      <div class="receita-preco">
+        <div class="passo ins"><small>X</small><b id="s-x2"></b></div><span class="seta">+</span>
+        <div class="passo mao"><small>Mão de obra (${num(S.config.pct_mao_obra)}% de X)</small><b id="s-mao"></b></div><span class="seta">=</span>
+        <div class="passo fim"><small>Preço final</small><b id="s-fim"></b></div>
+      </div>
+      <div class="pilha" aria-hidden="true"><span class="s-ins" id="p-ins"></span><span class="s-fix" id="p-fix"></span><span class="s-mao" id="p-mao"></span></div>
+      <div class="leg-pilha"><span><i style="background:var(--choco)"></i>Insumos</span><span><i style="background:var(--baunilha)"></i>Energia, gás e limpeza</span><span><i style="background:var(--rosa)"></i>Mão de obra</span></div>
+      <div class="simulador"><label for="sim" style="margin:0">Insumos da receita</label>
+        <input type="range" id="sim" min="1" max="150" step="1" value="10"><output id="sim-v"></output></div>
+    </div>`;
+}
+
+function ligarSimulador() {
+  const r = $("#sim"); if (!r) return;
+  const at = () => {
+    const ins = Number(r.value), fix = ins * S.config.pct_custos_fixos / 100, x = ins + fix, mao = x * S.config.pct_mao_obra / 100;
+    $("#sim-v").textContent = brl(ins);
+    $("#s-ins").textContent = brl(ins); $("#s-fix").textContent = brl(fix); $("#s-x").textContent = brl(x);
+    $("#s-x2").textContent = brl(x); $("#s-mao").textContent = brl(mao); $("#s-fim").textContent = brl(x + mao);
+    $("#p-ins").style.flexGrow = ins; $("#p-fix").style.flexGrow = fix; $("#p-mao").style.flexGrow = mao;
+  };
+  r.oninput = at; at();
+}
+
+function graficoVendas() {
+  const dias = [...Array(30)].map((_, k) => { const d = new Date(); d.setDate(d.getDate() - 29 + k); return dataLocal(d); });
+  const tot = dias.map(d => S.vendas.filter(v => v.data === d).reduce((s, v) => s + Number(v.valor_total), 0));
+  if (!tot.some(v => v)) return vazio("grafico", "As vendas dos últimos 30 dias aparecem aqui.");
+  const W = 600, H = 150, topo = 12, max = Math.max(...tot) * 1.1;
+  const pts = tot.map((v, k) => [k / 29 * W, topo + (1 - v / max) * (H - topo)]);
+  const caminho = pts.map((p, k) => {
+    if (!k) return `M${p[0]},${p[1]}`;
+    const a = pts[k - 1], cx = (a[0] + p[0]) / 2;
+    return `C${cx},${a[1]} ${cx},${p[1]} ${p[0]},${p[1]}`;
+  }).join("");
+  const meio = max / 1.1 / 2;
+  return `<div class="grafico" data-dias='${JSON.stringify(dias)}' data-tot='${JSON.stringify(tot)}' data-max="${max}">
+    <svg viewBox="0 -4 ${W} ${H + 8}" preserveAspectRatio="none" role="img" aria-label="Vendas por dia nos últimos 30 dias">
+      <defs><linearGradient id="g-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#da6387" stop-opacity=".35"/><stop offset="1" stop-color="#da6387" stop-opacity="0"/></linearGradient></defs>
+      <line class="grade-linha" x1="0" x2="${W}" y1="${H}" y2="${H}"/>
+      <line class="grade-linha" x1="0" x2="${W}" y1="${topo + (1 - meio / max) * (H - topo)}" y2="${topo + (1 - meio / max) * (H - topo)}"/>
+      <path class="area" d="${caminho}L${W},${H}L0,${H}Z" fill="url(#g-area)"/>
+      <path class="linha" d="${caminho}"/>
+      <line class="mira" y1="0" y2="${H}" hidden/>
+    </svg><span class="ponto" hidden></span>
+    <div class="eixo"><span>${dataBR(dias[0]).slice(0, 5)}</span><span>${dataBR(dias[15]).slice(0, 5)}</span><span>hoje</span></div></div>`;
+}
+
+function ligarGrafico() {
+  const g = $(".grafico"); if (!g) return;
+  const dias = JSON.parse(g.dataset.dias), tot = JSON.parse(g.dataset.tot), max = Number(g.dataset.max);
+  const svg = g.querySelector("svg"), mira = g.querySelector(".mira"), ponto = g.querySelector(".ponto");
+  const dica = document.createElement("div"); dica.className = "dica-grafico"; dica.hidden = true; g.appendChild(dica);
+  g.onpointermove = e => {
+    const b = svg.getBoundingClientRect(), k = Math.max(0, Math.min(29, Math.round((e.clientX - b.left) / b.width * 29)));
+    const x = k / 29 * 600, y = 12 + (1 - tot[k] / max) * 138;
+    mira.setAttribute("x1", x); mira.setAttribute("x2", x);
+    ponto.style.left = (k / 29 * b.width) + "px"; ponto.style.top = ((y + 4) / 158 * b.height) + "px";
+    mira.hidden = ponto.hidden = dica.hidden = false;
+    dica.innerHTML = `${dataBR(dias[k])} · <b>${brl(tot[k])}</b>`;
+    dica.style.left = (k / 29 * b.width) + "px"; dica.style.top = ((y + 4) / 158 * b.height - 8) + "px";
+  };
+  g.onpointerleave = () => { mira.hidden = ponto.hidden = dica.hidden = true; };
+}
+
 const telas = {
   inicio() {
-    const ult30 = d => (Date.now() - new Date(d + "T12:00:00")) / 864e5 <= 30;
     const vendas30 = S.vendas.filter(v => ult30(v.data));
     const fat = vendas30.reduce((s, v) => s + Number(v.valor_total), 0);
     const perdas = S.desperdicios.filter(d => ult30(d.data)).reduce((s, d) => s + Number(d.valor), 0);
     const prod = S.producoes.filter(p => ult30(p.data)).reduce((s, p) => s + Number(p.custo), 0);
+    const porProd = new Map();
+    vendas30.forEach(v => porProd.set(v.produto_id, (porProd.get(v.produto_id) || 0) + Number(v.valor_total)));
+    const [campId, campVal] = [...porProd].sort((a, b) => b[1] - a[1])[0] || [];
+    const camp = campId && porId("produtos", campId);
     const recentes = [
-      ...S.vendas.map(v => ({ data: v.data, tipo: "Venda", nome: porId("produtos", v.produto_id)?.nome, valor: v.valor_total, q: v.quantidade })),
-      ...S.producoes.map(v => ({ data: v.data, tipo: "Produção", nome: porId("produtos", v.produto_id)?.nome, valor: v.custo, q: v.receitas + " receita(s)" })),
-      ...S.desperdicios.map(v => ({ data: v.data, tipo: "Perda", nome: (v.tipo === "produto" ? porId("produtos", v.produto_id) : porId("insumos", v.insumo_id))?.nome, valor: v.valor, q: v.quantidade }))
-    ].sort((a, b) => b.data.localeCompare(a.data)).slice(0, 8);
+      ...S.vendas.map(v => ({ data: v.data, tipo: "venda", icone: "moeda", nome: porId("produtos", v.produto_id)?.nome, valor: v.valor_total, q: `${num(v.quantidade)} vendido(s)` })),
+      ...S.producoes.map(v => ({ data: v.data, tipo: "producao", icone: "tigela", nome: porId("produtos", v.produto_id)?.nome, valor: v.custo, q: `${num(v.receitas)} receita(s) feita(s)` })),
+      ...S.desperdicios.map(v => ({ data: v.data, tipo: "perda", icone: "lixo", nome: (v.tipo === "produto" ? porId("produtos", v.produto_id) : porId("insumos", v.insumo_id))?.nome, valor: v.valor, q: v.motivo || "perda" }))
+    ].sort((a, b) => b.data.localeCompare(a.data)).slice(0, 6);
+    const h = new Date().getHours();
+    const ola = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
+    const dia = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
     return `
-      <div class="cabeca"><div><h2>Olá, Bel!</h2><span class="sub">Resumo dos últimos 30 dias</span></div>
-        <div class="acoes">
-          <button class="btn" data-acao="nova-venda">Registrar venda</button>
-          <button class="btn fantasma" data-acao="nova-producao">Registrar produção</button>
-          <button class="btn fantasma" data-acao="nova-perda">Registrar perda</button>
-        </div></div>
-      <div class="kpis">
-        <div class="kpi"><small>Vendas</small><b>${brl(fat)}</b><small>${vendas30.length} registro(s)</small></div>
-        <div class="kpi"><small>Custo de produção</small><b>${brl(prod)}</b><small>insumos usados</small></div>
-        <div class="kpi"><small>Desperdício</small><b>${brl(perdas)}</b><small>${fat ? pct(perdas / fat * 100) + " das vendas" : "—"}</small></div>
-        <div class="kpi"><small>Produtos</small><b>${S.produtos.length}</b><small>${S.insumos.length} insumos cadastrados</small></div>
+      <section class="heroi">
+        <div><span class="saudacao">${dia}</span>
+          <h2>${ola}, Bel!</h2>
+          <p>${fat ? `Nos últimos 30 dias você vendeu <b>${brl(fat)}</b>. Bora adoçar mais gente hoje?` : "Tudo pronto para começar. Cadastre seus insumos e receitas que o app calcula o preço para você."}</p>
+          <div class="acoes"><button class="btn fantasma" data-aba="vitrine">${ic("cardapio")} Ver cardápio</button></div>
+        </div>
+        <div class="palco" id="palco-inicio" title="Arraste para girar o bolo"></div>
+      </section>
+      <div class="atalhos">
+        <button class="atalho venda tilt" data-acao="nova-venda"><span class="brilho"></span>${ic("moeda")}<span><b>Vendi!</b><small>Registrar uma venda</small></span></button>
+        <button class="atalho producao tilt" data-acao="nova-producao"><span class="brilho"></span>${ic("tigela")}<span><b>Produzi</b><small>Registrar uma fornada</small></span></button>
+        <button class="atalho perda tilt" data-acao="nova-perda"><span class="brilho"></span>${ic("lixo")}<span><b>Perdi</b><small>Registrar desperdício</small></span></button>
       </div>
-      <div class="cartao"><h3>Como o preço é calculado</h3>
-        <p class="sub">Insumos da receita <b>+ ${num(S.config.pct_custos_fixos)}%</b> (energia, gás e limpeza) = <b>X</b>.<br>
-        Mão de obra = <b>${num(S.config.pct_mao_obra)}% de X</b>.<br>
-        Preço final = <b>X + mão de obra</b>.</p>
-        <p class="sub">Exemplo: R$ 10,00 de insumos → X = ${brl(10 * (1 + S.config.pct_custos_fixos / 100))}
-        → mão de obra ${brl(10 * (1 + S.config.pct_custos_fixos / 100) * S.config.pct_mao_obra / 100)}
-        → preço final <b>${brl(10 * (1 + S.config.pct_custos_fixos / 100) * (1 + S.config.pct_mao_obra / 100))}</b>.</p></div>
+      <div class="kpis">
+        <div class="kpi rosa tilt"><span class="brilho"></span><span class="bolha">${ic("moeda")}</span><small>Vendas em 30 dias</small>${conta(fat)}<small>${vendas30.length} venda(s)</small></div>
+        <div class="kpi choco tilt"><span class="brilho"></span><span class="bolha">${ic("tigela")}</span><small>Gasto com insumos</small>${conta(prod)}<small>nas produções</small></div>
+        <div class="kpi baunilha tilt"><span class="brilho"></span><span class="bolha">${ic("lixo")}</span><small>Desperdício</small>${conta(perdas)}<small>${fat ? pct(perdas / fat * 100) + " do que vendeu" : "—"}</small></div>
+        <div class="kpi verde tilt"><span class="brilho"></span><span class="bolha">${ic("bolo")}</span><small>Produtos</small>${conta(S.produtos.length, "int")}<small>${S.insumos.length} insumos cadastrados</small></div>
+      </div>
+      <div class="duas">
+        <div class="cartao"><h3>Vendas dos últimos 30 dias</h3><span class="sub">Passe o dedo ou o mouse no gráfico para ver cada dia.</span>${graficoVendas()}</div>
+        <div class="cartao campeao tilt"><span class="brilho"></span>
+          ${camp ? `<span class="medalha">${ic("estrela")} Campeão</span><h3>Mais vendido do mês</h3>
+            <div class="foto" style="${camp.foto_url ? `background-image:url('${esc(camp.foto_url)}')` : ""}">${camp.foto_url ? "" : ic("bolo")}</div>
+            <b style="font-family:var(--titulo);font-size:1.3rem">${esc(camp.nome)}</b><small>${brl(campVal)} em vendas nos últimos 30 dias</small>`
+          : `<h3>Mais vendido do mês</h3>${vazio("estrela", "Registre vendas para descobrir seu campeão.")}`}
+        </div>
+      </div>
+      ${cartaoPreco()}
       <div class="cartao"><h3>Últimos lançamentos</h3>
-        ${recentes.length ? `<div class="tabela-rolagem"><table><thead><tr><th>Data</th><th>Tipo</th><th>Produto / insumo</th><th class="num">Qtd.</th><th class="num">Valor</th></tr></thead><tbody>
-        ${recentes.map(r => `<tr><td>${dataBR(r.data)}</td><td><span class="etiqueta">${r.tipo}</span></td><td>${esc(r.nome || "—")}</td><td class="num">${esc(typeof r.q === "number" ? num(r.q) : r.q)}</td><td class="num">${brl(r.valor)}</td></tr>`).join("")}
-        </tbody></table></div>` : `<p class="vazio">Nenhum lançamento ainda.</p>`}</div>`;
+        ${recentes.length ? `<ul class="tempo">${recentes.map(r => `<li class="t-${r.tipo}">${ic(r.icone)}<span><b>${esc(r.nome || "—")}</b><small>${dataBR(r.data)} · ${esc(r.q)}</small></span><span class="v">${r.tipo === "venda" ? "+" : "−"} ${brl(r.valor)}</span></li>`).join("")}</ul>`
+        : vazio("setas", "Nenhum lançamento ainda.")}</div>`;
   },
 
   insumos() {
     const lista = [...S.insumos].sort((a, b) => a.nome.localeCompare(b.nome));
     return `
       <div class="cabeca"><div><h2>Insumos</h2><span class="sub">Ingredientes e embalagens com o preço que você paga</span></div>
-        <button class="btn" data-acao="novo-insumo">+ Novo insumo</button></div>
+        <button class="btn rosa" data-acao="novo-insumo">${ic("mais")} Novo insumo</button></div>
       <div class="cartao tabela-rolagem">
-        ${lista.length ? `<table><thead><tr><th>Insumo</th><th class="num">Embalagem</th><th class="num">Preço pago</th><th class="num">Custo por unidade</th><th></th></tr></thead><tbody>
-        ${lista.map(i => `<tr><td>${esc(i.nome)}</td><td class="num">${num(i.qtd_embalagem, 3)} ${i.unidade}</td><td class="num">${brl(i.preco_embalagem)}</td>
-          <td class="num">${brl(custoUnitario(i) * (i.unidade === "un" ? 1 : 1000))} / ${i.unidade === "un" ? "un" : i.unidade === "g" ? "kg" : "litro"}</td>
+        ${lista.length ? `<table><thead><tr><th>Insumo</th><th class="num">Embalagem</th><th class="num">Preço pago</th><th class="num">Custo por kg / litro / un</th><th></th></tr></thead><tbody>
+        ${lista.map(i => `<tr><td><b>${esc(i.nome)}</b></td><td class="num">${num(i.qtd_embalagem, 3)} ${i.unidade}</td><td class="num">${brl(i.preco_embalagem)}</td>
+          <td class="num"><span class="etiqueta choco">${brl(custoUnitario(i) * (i.unidade === "un" ? 1 : 1000))} / ${i.unidade === "un" ? "un" : i.unidade === "g" ? "kg" : "litro"}</span></td>
           <td class="num"><div class="acoes" style="justify-content:flex-end">
-            <button class="btn fantasma peq" data-acao="editar-insumo" data-id="${i.id}">Editar</button>
+            <button class="btn fantasma peq" data-acao="editar-insumo" data-id="${i.id}">${ic("lapis")} Editar</button>
             <button class="btn perigo peq" data-acao="apagar-insumo" data-id="${i.id}">Apagar</button></div></td></tr>`).join("")}
-        </tbody></table>` : `<p class="vazio">Cadastre o primeiro insumo: farinha, açúcar, ovos…</p>`}
+        </tbody></table>` : vazio("saco", "Cadastre o primeiro insumo: farinha, açúcar, ovos…")}
       </div>`;
   },
 
   produtos() {
     const lista = [...S.produtos].sort((a, b) => (a.categoria + a.nome).localeCompare(b.categoria + b.nome));
     return `
-      <div class="cabeca"><div><h2>Produtos e preços</h2><span class="sub">Ficha técnica de cada receita com o preço sugerido</span></div>
-        <button class="btn" data-acao="novo-produto">+ Novo produto</button></div>
+      <div class="cabeca"><div><h2>Produtos e preços</h2><span class="sub">Toque em “Ver a conta” para virar o cartão e ver como o preço foi calculado</span></div>
+        <button class="btn rosa" data-acao="novo-produto">${ic("mais")} Novo produto</button></div>
       ${lista.length ? `<div class="grade">${lista.map(p => {
-        const c = precoDe(p);
-        return `<article class="cartao produto">
-          <div class="foto" style="${p.foto_url ? `background-image:url('${esc(p.foto_url)}')` : ""}">${p.foto_url ? "" : esc(p.categoria)}</div>
-          <div class="corpo">
-            <div><span class="etiqueta">${esc(p.categoria)}</span></div>
+        const c = precoDe(p), semFicha = !itensDe(p.id).length;
+        return `<div class="virar tilt" id="v-${p.id}"><div class="miolo">
+          <article class="cartao produto face">
+            <div class="foto" style="${p.foto_url ? `background-image:url('${esc(p.foto_url)}')` : ""}">${p.foto_url ? "" : ic("bolo")}<span class="etiqueta">${esc(p.categoria)}</span></div>
+            <div class="corpo">
+              <h3>${esc(p.nome)}</h3>
+              <span class="valor">${brl(c.unidade)} <small>/ ${esc(p.unidade_venda)}</small></span>
+              <small>Receita inteira: ${brl(c.total)} · rende ${num(c.rend)}</small>
+              ${semFicha ? `<span class="alerta">Sem ficha técnica: adicione os insumos.</span>` : ""}
+              <div class="rodape">
+                <button class="btn fantasma peq" data-acao="virar" data-id="${p.id}">${ic("virar")} Ver a conta</button>
+                <button class="btn fantasma peq" data-acao="editar-produto" data-id="${p.id}" aria-label="Editar ${esc(p.nome)}">${ic("lapis")}</button>
+              </div>
+            </div></article>
+          <article class="cartao produto face verso">
+            <span class="etiqueta" style="align-self:flex-start">${esc(p.categoria)}</span>
             <h3>${esc(p.nome)}</h3>
             <div class="preco">
               <span>Insumos</span><span>${brl(c.insumos)}</span>
               <span>+ ${num(S.config.pct_custos_fixos)}% energia, gás e limpeza</span><span>${brl(c.fixos)}</span>
-              <span><b>= X</b></span><span><b>${brl(c.subtotal)}</b></span>
+              <span class="x">= X</span><span class="x">${brl(c.subtotal)}</span>
               <span>+ mão de obra (${num(S.config.pct_mao_obra)}% de X)</span><span>${brl(c.maoObra)}</span>
               <span class="total">Receita inteira</span><span class="total">${brl(c.total)}</span>
               <span class="total">Por ${esc(p.unidade_venda)} (rende ${num(c.rend)})</span><span class="total">${brl(c.unidade)}</span>
             </div>
-            ${itensDe(p.id).length ? "" : `<small style="color:var(--erro)">Sem ficha técnica: adicione os insumos.</small>`}
-            <div class="acoes" style="margin-top:auto;padding-top:8px">
-              <button class="btn fantasma peq" data-acao="editar-produto" data-id="${p.id}">Editar receita</button>
+            <div class="acoes" style="margin-top:auto">
+              <button class="btn fantasma peq" data-acao="virar" data-id="${p.id}">${ic("virar")} Voltar</button>
+              <button class="btn peq" data-acao="editar-produto" data-id="${p.id}">Editar receita</button>
               <button class="btn perigo peq" data-acao="apagar-produto" data-id="${p.id}">Apagar</button>
-            </div>
-          </div></article>`;
-      }).join("")}</div>` : `<div class="cartao"><p class="vazio">Nenhum produto. Cadastre os insumos primeiro e depois crie a receita.</p></div>`}`;
+            </div></article>
+        </div></div>`;
+      }).join("")}</div>` : `<div class="cartao">${vazio("bolo", "Nenhum produto. Cadastre os insumos primeiro e depois crie a receita.")}</div>`}`;
   },
 
   movimento() {
-    const linhas = (t, cols) => [...S[t]].sort((a, b) => b.data.localeCompare(a.data)).slice(0, 30);
+    const linhas = t => [...S[t]].sort((a, b) => b.data.localeCompare(a.data)).slice(0, 30);
     const nomeP = id => esc(porId("produtos", id)?.nome || "—");
     return `
-      <div class="cabeca"><div><h2>Produção, vendas e perdas</h2><span class="sub">Esses registros alimentam a curva ABC</span></div>
-        <div class="acoes">
-          <button class="btn" data-acao="nova-venda">Registrar venda</button>
-          <button class="btn fantasma" data-acao="nova-producao">Registrar produção</button>
-          <button class="btn fantasma" data-acao="nova-perda">Registrar perda</button>
-        </div></div>
+      <div class="cabeca"><div><h2>Produção, vendas e perdas</h2><span class="sub">Esses registros alimentam a curva ABC</span></div></div>
+      <div class="atalhos">
+        <button class="atalho venda tilt" data-acao="nova-venda"><span class="brilho"></span>${ic("moeda")}<span><b>Vendi!</b><small>Registrar uma venda</small></span></button>
+        <button class="atalho producao tilt" data-acao="nova-producao"><span class="brilho"></span>${ic("tigela")}<span><b>Produzi</b><small>Registrar uma fornada</small></span></button>
+        <button class="atalho perda tilt" data-acao="nova-perda"><span class="brilho"></span>${ic("lixo")}<span><b>Perdi</b><small>Registrar desperdício</small></span></button>
+      </div>
       <div class="cartao tabela-rolagem"><h3>Vendas</h3>
         ${S.vendas.length ? `<table><thead><tr><th>Data</th><th>Produto</th><th class="num">Qtd.</th><th class="num">Valor</th><th></th></tr></thead><tbody>
-        ${linhas("vendas").map(v => `<tr><td>${dataBR(v.data)}</td><td>${nomeP(v.produto_id)}</td><td class="num">${num(v.quantidade)}</td><td class="num">${brl(v.valor_total)}</td>
+        ${linhas("vendas").map(v => `<tr><td>${dataBR(v.data)}</td><td><b>${nomeP(v.produto_id)}</b></td><td class="num">${num(v.quantidade)}</td><td class="num">${brl(v.valor_total)}</td>
           <td class="num"><button class="btn perigo peq" data-acao="apagar-reg" data-tabela="vendas" data-id="${v.id}">Apagar</button></td></tr>`).join("")}</tbody></table>`
-        : `<p class="vazio">Nenhuma venda registrada.</p>`}</div>
+        : vazio("moeda", "Nenhuma venda registrada.")}</div>
       <div class="cartao tabela-rolagem"><h3>Produções</h3>
         ${S.producoes.length ? `<table><thead><tr><th>Data</th><th>Produto</th><th class="num">Receitas</th><th class="num">Custo dos insumos</th><th></th></tr></thead><tbody>
-        ${linhas("producoes").map(v => `<tr><td>${dataBR(v.data)}</td><td>${nomeP(v.produto_id)}</td><td class="num">${num(v.receitas)}</td><td class="num">${brl(v.custo)}</td>
+        ${linhas("producoes").map(v => `<tr><td>${dataBR(v.data)}</td><td><b>${nomeP(v.produto_id)}</b></td><td class="num">${num(v.receitas)}</td><td class="num">${brl(v.custo)}</td>
           <td class="num"><button class="btn perigo peq" data-acao="apagar-reg" data-tabela="producoes" data-id="${v.id}">Apagar</button></td></tr>`).join("")}</tbody></table>`
-        : `<p class="vazio">Nenhuma produção registrada.</p>`}</div>
+        : vazio("tigela", "Nenhuma produção registrada.")}</div>
       <div class="cartao tabela-rolagem"><h3>Perdas e desperdícios</h3>
         ${S.desperdicios.length ? `<table><thead><tr><th>Data</th><th>Item</th><th class="num">Qtd.</th><th class="num">Valor perdido</th><th>Motivo</th><th></th></tr></thead><tbody>
         ${linhas("desperdicios").map(d => {
           const it = d.tipo === "produto" ? porId("produtos", d.produto_id) : porId("insumos", d.insumo_id);
-          return `<tr><td>${dataBR(d.data)}</td><td>${esc(it?.nome || "—")} <small>(${d.tipo})</small></td><td class="num">${num(d.quantidade, 3)} ${d.tipo === "insumo" ? esc(it?.unidade || "") : ""}</td><td class="num">${brl(d.valor)}</td><td>${esc(d.motivo || "")}</td>
+          return `<tr><td>${dataBR(d.data)}</td><td><b>${esc(it?.nome || "—")}</b> <span class="etiqueta ${d.tipo === "insumo" ? "baunilha" : ""}">${d.tipo}</span></td><td class="num">${num(d.quantidade, 3)} ${d.tipo === "insumo" ? esc(it?.unidade || "") : ""}</td><td class="num">${brl(d.valor)}</td><td>${esc(d.motivo || "")}</td>
           <td class="num"><button class="btn perigo peq" data-acao="apagar-reg" data-tabela="desperdicios" data-id="${d.id}">Apagar</button></td></tr>`;
-        }).join("")}</tbody></table>` : `<p class="vazio">Nenhuma perda registrada.</p>`}</div>`;
+        }).join("")}</tbody></table>` : vazio("lixo", "Nenhuma perda registrada.")}</div>`;
   },
 
   abc() {
@@ -311,48 +444,60 @@ const telas = {
           </select></label>
       </div>
       <div class="kpis">
-        <div class="kpi"><small>Total no período</small><b>${brl(total)}</b><small>${lista.length} item(ns)</small></div>
-        ${["A", "B", "C"].map(c => `<div class="kpi"><small><span class="cls cls-${c}">${c}</span> Classe ${c}</small><b>${cont[c]}</b><small>${brl(soma[c])} · ${pct(total ? soma[c] / total * 100 : 0)}</small></div>`).join("")}
+        <div class="kpi rosa tilt"><span class="brilho"></span><span class="bolha">${ic("grafico")}</span><small>Total no período</small>${conta(total)}<small>${lista.length} item(ns)</small></div>
+        ${["A", "B", "C"].map(c => `<div class="kpi tilt"><span class="brilho"></span><small><span class="cls cls-${c}">${c}</span> Classe ${c}</small>${conta(cont[c], "int")}<small>${brl(soma[c])} · ${pct(total ? soma[c] / total * 100 : 0)}</small></div>`).join("")}
       </div>
       <div class="cartao">
         <h3>${titulos[abcVisao]}</h3>
         ${lista.length ? `
           <div class="legenda" style="margin-top:8px">${["A", "B", "C"].map(c => `<span><span class="cls cls-${c}">${c}</span> Classe ${c}</span>`).join("")}</div>
-          <div class="barras">${lista.slice(0, 15).map(x => `
+          <div class="barras">${lista.slice(0, 15).map((x, k) => `
             <div class="barra" title="${esc(x.nome)}: ${brl(x.valor)} · ${pct(x.part)} do total · acumulado ${pct(x.acum)} · classe ${x.classe}">
               <span class="nome">${esc(x.nome)}</span>
-              <div class="trilho"><div class="preench cls-${x.classe}" style="width:${(x.valor / max * 100).toFixed(1)}%"></div></div>
+              <div class="trilho"><div class="preench cls-${x.classe}" style="width:${(x.valor / max * 100).toFixed(1)}%;--i:${k}"></div></div>
               <span class="v">${brl(x.valor)}</span></div>`).join("")}
           </div>
           <div class="tabela-rolagem"><table><thead><tr><th>Classe</th><th>Item</th><th class="num">Quantidade</th><th class="num">Valor</th><th class="num">% do total</th><th class="num">% acumulado</th></tr></thead><tbody>
-          ${lista.map(x => `<tr><td><span class="cls cls-${x.classe}">${x.classe}</span></td><td>${esc(x.nome)}</td><td class="num">${num(x.qtd, 2)} ${esc(x.unidade)}</td><td class="num">${brl(x.valor)}</td><td class="num">${pct(x.part)}</td><td class="num">${pct(x.acum)}</td></tr>`).join("")}
+          ${lista.map(x => `<tr><td><span class="cls cls-${x.classe}">${x.classe}</span></td><td><b>${esc(x.nome)}</b></td><td class="num">${num(x.qtd, 2)} ${esc(x.unidade)}</td><td class="num">${brl(x.valor)}</td><td class="num">${pct(x.part)}</td><td class="num">${pct(x.acum)}</td></tr>`).join("")}
           </tbody></table></div>
-          <p class="sub" style="margin-top:12px">${dicaABC()}</p>`
-        : `<p class="vazio">Sem dados nesse período. Registre ${abcVisao === "vendas" ? "vendas" : abcVisao === "insumos" ? "produções" : "perdas"} na aba “Produção e vendas”.</p>`}
+          <p class="dica" style="margin:16px 0 0">${dicaABC()}</p>`
+        : vazio("grafico", `Sem dados nesse período. Registre ${abcVisao === "vendas" ? "vendas" : abcVisao === "insumos" ? "produções" : "perdas"} na aba “Movimento”.`)}
       </div>`;
   },
 
   async vitrine() {
     let itens = [];
-    try { itens = await DB.portfolio(); } catch (e) { return `<div class="cartao"><p class="vazio">Não consegui carregar o cardápio: ${esc(e.message)}</p></div>`; }
-    const logado = !!$("#abas:not([hidden])");
-    const link = location.origin + location.pathname + "?vitrine";
+    try { itens = await DB.portfolio(); } catch (e) { return `<div class="cartao">${vazio("cardapio", "Não consegui carregar o cardápio: " + esc(e.message))}</div>`; }
+    const logado = !document.body.classList.contains("sem-menu");
+    const link = location.origin + location.pathname + "?vitrine" + (MODO === "demo" ? "&demo" : "");
+    const zap = CFG.whatsapp ? `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent("Olá! Vi o cardápio da Caseirinhos da Bel e quero fazer um pedido.")}` : "";
     return `
-      <div class="cabeca"><div><h2>Cardápio</h2><span class="sub">Bolos, cucas e doces feitos com carinho</span></div>
-        ${logado ? `<div class="acoes">${MODO === "nuvem" ? `<button class="btn fantasma" data-acao="copiar-link" data-link="${esc(link)}">Copiar link para clientes</button>` : ""}
-          <button class="btn fantasma" onclick="window.print()">Imprimir cardápio</button></div>` : ""}</div>
+      ${logado ? `<div class="cabeca"><div><h2>Cardápio</h2><span class="sub">É assim que seus clientes veem. Envie o link para eles!</span></div>
+        <div class="acoes"><button class="btn rosa" data-acao="copiar-link" data-link="${esc(link)}">${ic("link")} Copiar link para clientes</button>
+          <button class="btn fantasma" onclick="window.print()">${ic("imprimir")} Imprimir</button></div></div>` : ""}
+      <section class="vitrine-heroi">
+        <div>
+          <img class="marca-grande" src="https://kamxbuvbwcmmaextkjbb.supabase.co/storage/v1/object/public/fotos/marca/logo.jpg" alt="Caseirinhos da Bel — bolos e doces">
+          <p>Bolos, cucas e doces caseiros, feitos com carinho e ingredientes de verdade.</p>
+          <div class="acoes">
+            ${zap ? `<a class="btn zap" href="${zap}" target="_blank" rel="noopener">${ic("zap")} Pedir pelo WhatsApp</a>` : ""}
+            ${CFG.instagram ? `<a class="btn insta" href="https://instagram.com/${encodeURIComponent(CFG.instagram)}" target="_blank" rel="noopener">${ic("insta")} @${esc(CFG.instagram)}</a>` : ""}
+          </div>
+        </div>
+        <div class="palco" id="palco-vitrine" title="Arraste para girar o bolo"></div>
+      </section>
       ${CATEGORIAS.map(cat => {
         const doGrupo = itens.filter(p => p.categoria === cat);
         if (!doGrupo.length) return "";
-        return `<h3 style="margin:18px 0 10px">${cat === "Doce" ? "Doces" : cat === "Outro" ? "Outros" : cat + "s"}</h3>
+        return `<div class="categoria"><h3>${cat === "Doce" ? "Doces" : cat === "Outro" ? "Outros" : cat + "s"}</h3></div>
         <div class="grade">${doGrupo.map(p => `
-          <article class="cartao produto">
-            <div class="foto" style="${p.foto_url ? `background-image:url('${esc(p.foto_url)}')` : ""}">${p.foto_url ? "" : esc(p.nome)}</div>
+          <article class="cartao produto prato tilt"><span class="brilho"></span>
+            <div class="foto" style="${p.foto_url ? `background-image:url('${esc(p.foto_url)}')` : ""}">${p.foto_url ? "" : ic("bolo")}</div>
             <div class="corpo"><h3>${esc(p.nome)}</h3>
               ${p.descricao ? `<span class="sub">${esc(p.descricao)}</span>` : ""}
               <span class="valor" style="margin-top:auto">${brl(p.preco_unidade)} <small>/ ${esc(p.unidade_venda)}</small></span>
             </div></article>`).join("")}</div>`;
-      }).join("") || `<div class="cartao"><p class="vazio">Nenhum produto marcado para aparecer no cardápio.</p></div>`}`;
+      }).join("") || `<div class="cartao">${vazio("cardapio", "Nenhum produto marcado para aparecer no cardápio.")}</div>`}`;
   },
 
   ajustes() {
@@ -362,18 +507,20 @@ const telas = {
         <div class="linha-form">
           <label>Custos fixos (energia, gás, limpeza) %<input name="pct_custos_fixos" inputmode="decimal" value="${num(S.config.pct_custos_fixos)}" required></label>
           <label>Mão de obra % (sobre X = insumos + custos fixos)<input name="pct_mao_obra" inputmode="decimal" value="${num(S.config.pct_mao_obra)}" required></label>
-          <label><button class="btn" type="submit">Salvar</button></label>
+          <label><button class="btn rosa" type="submit">Salvar</button></label>
         </div>
-        <p class="sub">Exemplo com R$ 10,00 de insumos: X = 10 + ${num(S.config.pct_custos_fixos)}% = ${brl(10 * (1 + S.config.pct_custos_fixos / 100))};
+        <p class="dica" style="margin:4px 0 0">Exemplo com R$ 10,00 de insumos: X = 10 + ${num(S.config.pct_custos_fixos)}% = ${brl(10 * (1 + S.config.pct_custos_fixos / 100))};
           mão de obra = ${num(S.config.pct_mao_obra)}% de X = ${brl(10 * (1 + S.config.pct_custos_fixos / 100) * S.config.pct_mao_obra / 100)};
           preço final = X + mão de obra = <b>${brl(10 * (1 + S.config.pct_custos_fixos / 100) * (1 + S.config.pct_mao_obra / 100))}</b>.</p>
       </form></div>
+      ${cartaoPreco()}
       <div class="cartao"><h3>Onde os dados ficam</h3>
         ${MODO === "nuvem"
           ? `<p class="sub">Conectado ao Supabase: os dados ficam na nuvem e aparecem em qualquer aparelho com login.</p>`
-          : `<p class="sub">Modo demonstração: os dados ficam só neste navegador. Para usar na nuvem, preencha o arquivo <code>config.js</code> com os dados do Supabase.</p>
+          : `<p class="sub">Modo demonstração: os dados ficam só neste navegador e não mexem nos dados de verdade.</p>
              <div class="acoes"><button class="btn fantasma" data-acao="exportar">Baixar cópia dos dados</button>
-             <button class="btn perigo" data-acao="zerar-demo">Apagar dados de exemplo</button></div>`}
+             <button class="btn perigo" data-acao="zerar-demo">Apagar dados de exemplo</button>
+             <a class="btn fantasma" href="./">${ic("sair")} Sair da demonstração</a></div>`}
       </div>`;
   }
 };
@@ -384,11 +531,65 @@ function dicaABC() {
   return "Classe A: onde está a maior parte do dinheiro perdido. Ajuste a quantidade produzida ou a forma de armazenar esses itens.";
 }
 
+/* ---------------- efeitos: números que sobem, bolo 3D, inclinação, confete ---------------- */
+function contarNumeros(raiz) {
+  const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  raiz.querySelectorAll("[data-conta]").forEach(el => {
+    const fim = Number(el.dataset.conta), fmt = el.dataset.fmt, f = v => fmt === "brl" ? brl(v) : num(v, 0);
+    if (calmo || !fim) { el.textContent = f(fim); return; }
+    const t0 = performance.now(), dur = 1100;
+    const passo = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 4); el.textContent = f(fmt === "brl" ? fim * e : Math.round(fim * e)); if (k < 1) requestAnimationFrame(passo); };
+    requestAnimationFrame(passo);
+  });
+}
+
+function bolo3D(id) {
+  const ir = () => { const el = document.getElementById(id); if (el && window.montarBolo && !el.dataset.ok) { el.dataset.ok = "1"; try { window.montarBolo(el); } catch (e) { console.warn(e); } } };
+  if (window.montarBolo) ir(); else window.addEventListener("bolo3d-pronto", ir, { once: true });
+}
+
+function efeitos(raiz) {
+  [...raiz.children].forEach((el, k) => el.style.setProperty("--i", Math.min(k, 10)));
+  raiz.classList.remove("entra"); void raiz.offsetWidth; raiz.classList.add("entra");
+  contarNumeros(raiz); ligarSimulador(); ligarGrafico();
+  ["palco-inicio", "palco-vitrine", "palco-entrada"].forEach(bolo3D);
+}
+
+document.addEventListener("pointermove", ev => {
+  const el = ev.target.closest?.(".tilt"); if (!el || ev.pointerType === "touch") return;
+  const b = el.getBoundingClientRect(), x = (ev.clientX - b.left) / b.width, y = (ev.clientY - b.top) / b.height;
+  el.style.setProperty("--ry", ((x - 0.5) * 10).toFixed(2) + "deg");
+  el.style.setProperty("--rx", ((0.5 - y) * 10).toFixed(2) + "deg");
+  el.style.setProperty("--mx", (x * 100).toFixed(1) + "%");
+  el.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+});
+
+function confete() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cores = ["#da6387", "#f7e197", "#78301e", "#ffffff", "#8fd3c7", "#ffb3c8"];
+  for (let k = 0; k < 90; k++) {
+    const p = document.createElement("i"); p.className = "confete";
+    p.style.background = cores[k % cores.length];
+    p.style.left = (innerWidth / 2) + "px"; p.style.top = (innerHeight * 0.55) + "px";
+    document.body.appendChild(p);
+    const a = Math.random() * Math.PI * 2, d = 180 + Math.random() * 320;
+    const dx = Math.cos(a) * d, dy = Math.sin(a) * d - 260;
+    p.animate([
+      { transform: "translate(0,0) rotate(0)", opacity: 1 },
+      { transform: `translate(${dx}px, ${dy}px) rotate(${Math.random() * 720}deg)`, opacity: 1, offset: 0.55 },
+      { transform: `translate(${dx * 1.15}px, ${dy + 520}px) rotate(${Math.random() * 1080}deg)`, opacity: 0 }
+    ], { duration: 1600 + Math.random() * 900, easing: "cubic-bezier(.2,.7,.4,1)" }).onfinish = () => p.remove();
+  }
+}
+
 async function mostrar(aba) {
   abaAtual = aba;
   document.querySelectorAll("#abas button").forEach(b => b.classList.toggle("ativa", b.dataset.aba === aba));
   const html = await telas[aba]();
-  $("#conteudo").innerHTML = html;
+  const raiz = $("#conteudo");
+  raiz.innerHTML = html;
+  efeitos(raiz);
+  scrollTo({ top: 0, behavior: "smooth" });
 }
 
 /* ---------------- janelas (formulários) ---------------- */
@@ -490,7 +691,7 @@ function janelaVenda() {
       const dados = { produto_id: fd.get("produto_id"), quantidade: lerNumSimples(fd.get("quantidade")), valor_total: lerNumSimples(fd.get("valor_total")), data: fd.get("data") };
       if (dados.quantidade <= 0) throw new Error("Informe a quantidade.");
       S.vendas.push(await DB.inserir("vendas", dados));
-      aviso("Venda registrada.");
+      aviso("Venda registrada! 🎉"); confete();
     });
   const sugerir = () => {
     const p = porId("produtos", $("#v-prod").value); if (!p) return;
@@ -602,6 +803,7 @@ document.addEventListener("click", async ev => {
         const t = el.dataset.tabela; await DB.apagar(t, id); S[t] = S[t].filter(x => x.id !== id);
         aviso("Registro apagado."); return mostrar(abaAtual);
       }
+      case "virar": return $("#v-" + id)?.classList.toggle("virado");
       case "abc-visao": abcVisao = el.dataset.v; return mostrar("abc");
       case "copiar-link": await navigator.clipboard.writeText(el.dataset.link); return aviso("Link copiado! Envie para seus clientes.");
       case "exportar": {
@@ -670,28 +872,54 @@ async function semearDemo() {
 }
 
 /* ---------------- login e início ---------------- */
+function semMenu(sim) {
+  document.body.classList.toggle("sem-menu", sim);
+  $("#lateral").hidden = sim;
+}
+
 function telaLogin(msg = "") {
-  $("#abas").hidden = true; $("#sair").hidden = true;
+  semMenu(true);
   $("#conteudo").innerHTML = `
-    <div class="cartao login"><h2>Entrar</h2><p class="sub">Use o e-mail e a senha cadastrados para a equipe.</p>
-      ${msg ? `<p class="dica">${esc(msg)}</p>` : ""}
-      <form id="form-login">
-        <label>E-mail<input type="email" name="email" required autocomplete="username"></label>
-        <label>Senha<input type="password" name="senha" required autocomplete="current-password"></label>
-        <button class="btn" type="submit" style="width:100%">Entrar</button>
-      </form>
-      <p style="text-align:center;margin-top:14px"><a href="?vitrine">Ver cardápio</a></p></div>`;
+    <div class="entrada">
+      <section class="lado-bolo">
+        <h1>Caseirinhos<br><em>da Bel</em></h1>
+        <p>Preço justo para cada receita, cardápio bonito para os clientes e a curva ABC do seu negócio.</p>
+        <div class="palco" id="palco-entrada"></div>
+        <span class="arraste">Arraste o bolo para girar</span>
+      </section>
+      <section class="lado-form">
+        <div class="cartao login">
+          <img class="logo" src="https://kamxbuvbwcmmaextkjbb.supabase.co/storage/v1/object/public/fotos/marca/logo.jpg" alt="">
+          <h2>Que bom te ver!</h2><p class="sub">Entre com o e-mail e a senha cadastrados.</p>
+          ${msg ? `<p class="dica">${esc(msg)}</p>` : ""}
+          <form id="form-login">
+            <label>E-mail<input type="email" name="email" required autocomplete="username"></label>
+            <label>Senha<input type="password" name="senha" required autocomplete="current-password"></label>
+            <button class="btn rosa" type="submit">Entrar</button>
+          </form>
+          <div class="ou">ou</div>
+          <div class="links">
+            <a class="btn fantasma" href="?demo">${ic("olho")} Experimentar com dados de exemplo</a>
+            <a class="btn fantasma" href="?vitrine">${ic("cardapio")} Ver o cardápio</a>
+          </div>
+        </div>
+      </section>
+    </div>`;
+  efeitos($("#conteudo"));
   $("#form-login").onsubmit = async ev => {
     ev.preventDefault();
+    const btn = ev.submitter; if (btn) btn.disabled = true;
     const fd = new FormData(ev.target);
     const { error } = await sb.auth.signInWithPassword({ email: fd.get("email"), password: fd.get("senha") });
+    if (btn) btn.disabled = false;
     if (error) return aviso("E-mail ou senha incorretos.", true);
     iniciarApp();
   };
 }
 
 async function iniciarApp() {
-  $("#abas").hidden = false; $("#sair").hidden = MODO !== "nuvem";
+  semMenu(false);
+  $("#sair").hidden = MODO !== "nuvem";
   $("#conteudo").innerHTML = `<p class="vazio">Carregando…</p>`;
   try {
     if (MODO === "demo") await semearDemo();
@@ -701,11 +929,16 @@ async function iniciarApp() {
 }
 
 (async function () {
-  $("#modo").textContent = MODO === "nuvem" ? "Dados na nuvem (Supabase)" : "Modo demonstração: dados só neste navegador";
+  preencherIcones();
+  $("#modo").textContent = MODO === "nuvem" ? "Dados na nuvem" : "Demonstração";
   $("#sair").onclick = async () => { await sb.auth.signOut(); telaLogin(); };
-  if (new URLSearchParams(location.search).has("vitrine")) {
-    if (MODO === "demo") await carregarTudo();
-    $("#conteudo").innerHTML = await telas.vitrine();
+  if (PARAMS.has("vitrine")) {
+    semMenu(true);
+    if (MODO === "demo") { await semearDemo(); await carregarTudo(); }
+    const raiz = $("#conteudo");
+    raiz.innerHTML = `<div class="vitrine-pagina">${await telas.vitrine()}</div>`;
+    efeitos(raiz.firstElementChild);
+    bolo3D("palco-vitrine");
     return;
   }
   if (MODO === "nuvem") {
