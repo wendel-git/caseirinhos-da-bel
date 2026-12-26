@@ -63,6 +63,8 @@ app/
   bolo3d.js    bolo 3D interativo (Three.js)
   styles.css   visual completo, com as cores da marca tiradas da logo
   config.js    URL do Supabase, chave publishable e contatos
+  api/manter-ativo.js   consulta diária que evita a pausa do banco
+  vercel.json  agendamento da consulta diária
 supabase/
   schema.sql   tabelas, RLS, função do cardápio e bucket de fotos
 ```
@@ -71,4 +73,5 @@ supabase/
 
 - Supabase: projeto `caseirinhos-da-bel` (organização NeuraLab, São Paulo).
 - Vercel: projeto `caseirinhos-da-bel` (time NeuraLab), ligado a este repositório com a pasta `app` como raiz: todo push na `main` publica o site sozinho.
+- Todo dia, por volta das 6h (Brasília), a Vercel chama `/api/manter-ativo`, que consulta o banco para o plano gratuito do Supabase não pausar por falta de uso.
 - A logo fica no armazenamento do Supabase (`fotos/marca/logo.jpg`).
